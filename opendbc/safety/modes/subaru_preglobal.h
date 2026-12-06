@@ -35,10 +35,12 @@ static void subaru_preglobal_rx_hook(const CANPacket_t *msg) {
   }
 
   // enter controls on rising edge of ACC, exit controls on ACC off
+  // LKAS_Button is bit 16 on CruiseControl (0x144)
   if (msg_matches(msg, MSG_SUBARU_PG_CruiseControl, SUBARU_PG_MAIN_BUS)) {
     bool cruise_engaged = GET_BIT(msg, 49U);
     pcm_cruise_check(cruise_engaged);
     safety.acc_main_on = GET_BIT(msg, 48U);
+    safety.mads_button_press = GET_BIT(msg, 16U) ? MADS_BUTTON_PRESSED : MADS_BUTTON_NOT_PRESSED;
   }
 
   // update vehicle moving with any non-zero wheel speed
