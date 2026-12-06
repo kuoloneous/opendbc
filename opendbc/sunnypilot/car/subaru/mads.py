@@ -42,7 +42,10 @@ class MadsCarState(MadsCarStateBase):
     cp_cam = can_parsers[Bus.cam]
 
     self.prev_lkas_button = self.lkas_button
-    if not self.CP.flags & SubaruFlags.PREGLOBAL:
+    if self.CP.flags & SubaruFlags.PREGLOBAL:
+      # Pre-global: LKAS button is bit 16 on CruiseControl (0x144)
+      self.lkas_button = int(cp_cam.vl["CruiseControl"]["LKAS_Button"])
+    else:
       self.lkas_button = int(cp_cam.vl["ES_LKAS_State"]["LKAS_Dash_State"])
 
     ret.buttonEvents = self.create_lkas_button_events(self.lkas_button, self.prev_lkas_button, {1: ButtonType.lkas})

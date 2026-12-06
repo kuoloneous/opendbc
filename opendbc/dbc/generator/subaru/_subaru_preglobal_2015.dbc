@@ -96,6 +96,7 @@ BO_ 324 CruiseControl: 8 XXX
  SG_ SET_BUTTON : 3|1@1+ (1,0) [0|1] "" XXX
  SG_ RES_BUTTON : 4|1@1+ (1,0) [0|1] "" XXX
  SG_ Button : 13|1@1+ (1,0) [0|1] "" XXX
+ SG_ LKAS_Button : 16|1@1+ (1,0) [0|1] "" XXX
  SG_ Cruise_On : 48|1@1+ (1,0) [0|1] "" XXX
  SG_ Cruise_Activated : 49|1@1+ (1,0) [0|1] "" XXX
  SG_ Brake_Pedal_On : 51|1@1+ (1,0) [0|1] "" XXX
