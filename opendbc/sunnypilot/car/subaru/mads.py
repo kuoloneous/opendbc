@@ -39,13 +39,13 @@ class MadsCarState(MadsCarStateBase):
     return events
 
   def update_mads(self, ret: structs.CarState, can_parsers: dict[StrEnum, CANParser]) -> None:
-    cp = can_parsers[Bus.pt]
     cp_cam = can_parsers[Bus.cam]
 
     self.prev_lkas_button = self.lkas_button
     if self.CP.flags & SubaruFlags.PREGLOBAL:
-      # Pre-global: LKAS button is bit 16 on CruiseControl (0x144) on the main/PT bus
-      self.lkas_button = int(cp.vl["CruiseControl"]["LKAS_Button"])
+      # Pre-global: LKAS button pulses on ES_DashStatus (0x163) bit 38, camera bus.
+      # Only present on Forester pre-global DBC; other pre-global platforms leave this at 0.
+      self.lkas_button = int(cp_cam.vl["ES_DashStatus"].get("LKAS_Button", 0))
     else:
       self.lkas_button = int(cp_cam.vl["ES_LKAS_State"]["LKAS_Dash_State"])
 

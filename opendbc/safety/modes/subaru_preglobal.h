@@ -12,6 +12,7 @@
 #define MSG_SUBARU_PG_Throttle              0x140U
 #define MSG_SUBARU_PG_Wheel_Speeds          0xD4U
 #define MSG_SUBARU_PG_Brake_Pedal           0xD1U
+#define MSG_SUBARU_PG_ES_DashStatus         0x163U
 #define MSG_SUBARU_PG_ES_LKAS               0x164U
 #define MSG_SUBARU_PG_ES_Distance           0x161U
 #define MSG_SUBARU_PG_Steering_Torque       0x371U
@@ -35,12 +36,15 @@ static void subaru_preglobal_rx_hook(const CANPacket_t *msg) {
   }
 
   // enter controls on rising edge of ACC, exit controls on ACC off
-  // LKAS_Button is bit 16 on CruiseControl (0x144)
   if (msg_matches(msg, MSG_SUBARU_PG_CruiseControl, SUBARU_PG_MAIN_BUS)) {
     bool cruise_engaged = GET_BIT(msg, 49U);
     pcm_cruise_check(cruise_engaged);
     safety.acc_main_on = GET_BIT(msg, 48U);
-    safety.mads_button_press = GET_BIT(msg, 16U) ? MADS_BUTTON_PRESSED : MADS_BUTTON_NOT_PRESSED;
+  }
+
+  // Forester pre-global LKAS button: ES_DashStatus (0x163) bit 38 on camera bus
+  if (msg_matches(msg, MSG_SUBARU_PG_ES_DashStatus, SUBARU_PG_CAM_BUS)) {
+    safety.mads_button_press = GET_BIT(msg, 38U) ? MADS_BUTTON_PRESSED : MADS_BUTTON_NOT_PRESSED;
   }
 
   // update vehicle moving with any non-zero wheel speed
