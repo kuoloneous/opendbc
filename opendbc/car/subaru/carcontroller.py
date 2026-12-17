@@ -96,6 +96,10 @@ class CarController(CarControllerBase, SnGCarController):
 
         can_sends.append(subarucan.create_preglobal_es_distance(self.packer, cruise_button, CS.es_distance_msg))
 
+        # Forester only: retransmit ES_DashStatus with the LKAS button and hands-on bits cleared.
+        if "LKAS_Button" in CS.es_dashstatus_msg and len(CS.es_dashstatus_raw) == 8:
+          can_sends.append(subarucan.create_preglobal_es_dashstatus(CS.es_dashstatus_raw))
+
     else:
       if self.frame % 10 == 0:
         can_sends.append(subarucan.create_es_dashstatus(self.packer, self.frame // 10, CS.es_dashstatus_msg, CC.enabled,
